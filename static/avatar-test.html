@@ -1,0 +1,100 @@
+﻿@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Talking Avatar Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f8;
+            text-align: center;
+            padding: 25px;
+        }
+
+        #avatar-container {
+            width: 500px;
+            height: 500px;
+            max-width: 95%;
+            margin: 20px auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #status {
+            margin: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>AI Interviewer - Avatar Test</h2>
+
+    <div id="avatar-container"></div>
+
+    <button id="speak-button" disabled>Loading Avatar...</button>
+
+    <p id="status">Please wait while the avatar loads.</p>
+
+    <script src="/static/js/talking-avatar.js"></script>
+
+    <script>
+        const container = document.getElementById("avatar-container");
+        const button = document.getElementById("speak-button");
+        const status = document.getElementById("status");
+
+        let avatar;
+
+        async function initializeAvatar() {
+            try {
+                avatar = new TalkingAvatarSDK.TalkingAvatar({
+                    container: container,
+                    avatarUrl: "/static/avatar/female.glb",
+                    modelUrl: "/static/avatar/viseme-model.bin",
+                    onError: (error) => {
+                        console.error("Avatar error:", error);
+                        status.textContent = "Avatar error: " + error.message;
+                    }
+                });
+
+                await avatar.ready;
+
+                status.textContent = "Avatar loaded! Click the button to hear it speak.";
+                button.textContent = "Speak";
+                button.disabled = false;
+
+            } catch (error) {
+                console.error(error);
+                status.textContent = "Loading failed: " + error.message;
+            }
+        }
+
+        button.addEventListener("click", async () => {
+            try {
+                button.disabled = true;
+                status.textContent = "Avatar is speaking...";
+
+                await avatar.speak("/static/avatar/test_voice.wav");
+
+                status.textContent = "Speech finished!";
+            } catch (error) {
+                console.error(error);
+                status.textContent = "Speech error: " + error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        initializeAvatar();
+    </script>
+
+</body>
+</html>
+'@ | Set-Content "static\avatar-test.html" -Encoding UTF8

@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@interviewflowai/talking-avatar": "^0.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

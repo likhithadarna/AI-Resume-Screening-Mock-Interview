@@ -1,0 +1,11 @@
+Flask
+Werkzeug
+python-dotenv
+python-docx
+pdfplumber
+pytesseract
+Pillow
+pymupdf
+sentence-transformers
+numpy
+requests

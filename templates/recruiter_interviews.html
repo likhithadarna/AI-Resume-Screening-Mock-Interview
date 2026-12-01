@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interview Results</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0;
+               padding: 32px 16px; color: #1f2937; }
+        .wrap { max-width: 960px; margin: 0 auto; }
+        h1 { margin: 0 0 4px; }
+        .sub { color: #6b7280; margin-bottom: 20px; }
+        .flash { background: #fef3c7; padding: 10px 14px; border-radius: 8px;
+                 margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; background: #fff;
+                border-radius: 12px; overflow: hidden;
+                box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+        th, td { padding: 12px 14px; text-align: left;
+                 border-bottom: 1px solid #eef0f5; }
+        th { background: #f9fafb; font-size: 13px; color: #6b7280; }
+        a { color: #2563eb; text-decoration: none; font-weight: 600; }
+        .empty { padding: 24px; text-align: center; color: #6b7280; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Interview Results</h1>
+    <div class="sub">Visible to recruiters only.</div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <table>
+        <thead>
+            <tr><th>Candidate</th><th>Date</th><th>Status</th>
+                <th>Answered</th><th>Skipped</th><th>Avg. accuracy</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for i in interviews %}
+            <tr>
+                <td>{{ i.candidate_name }}</td>
+                <td>{{ i.created_at }}</td>
+                <td>{{ i.status|replace('_', ' ')|capitalize }}</td>
+                <td>{{ i.answered or 0 }}</td>
+                <td>{{ i.skipped or 0 }}</td>
+                <td>{% if i.average_accuracy is not none %}{{ i.average_accuracy|round|int }}%{% else %}&mdash;{% endif %}</td>
+                <td><a href="{{ url_for('recruiter_interview_detail', interview_id=i.id) }}">View report</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="empty">No interviews yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

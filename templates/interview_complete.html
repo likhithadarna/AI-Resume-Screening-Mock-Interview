@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interview Completed</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0;
+               min-height: 100vh; display: flex; align-items: center;
+               justify-content: center; color: #1f2937; }
+        .card { background: #fff; padding: 48px 40px; border-radius: 16px;
+                max-width: 480px; text-align: center;
+                box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+        .icon { font-size: 48px; color: #16a34a; }
+        h1 { margin: 12px 0 8px; font-size: 26px; }
+        p { color: #4b5563; line-height: 1.6; margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">&#10003;</div>
+        <h1>Interview Completed</h1>
+        <p>Thank you, {{ candidate_name }}. Your responses have been
+           submitted successfully. The recruiter will review them and
+           contact you about the next steps.</p>
+    </div>
+</body>
+</html>

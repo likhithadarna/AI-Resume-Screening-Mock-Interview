@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Shortlisting - Resume Matcher{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<section class="result-header">
+    <div>
+        <span class="eyebrow">Analysis Complete</span>
+        <h1>Candidate Shortlisting</h1>
+        <p>All uploaded resumes were compared against the same job description.</p>
+    </div>
+</section>
+
+<!-- Candidate counts used by clickable buttons -->
+{% set total_candidates = candidates|length %}
+{% set shortlisted_count = candidates|selectattr('status', 'equalto', 'Shortlisted')|list|length %}
+{% set experience_gap_count = candidates|selectattr('status', 'equalto', 'Recommended – Experience Gap')|list|length %}
+{% set review_count = candidates|selectattr('status', 'equalto', 'Needs Manual Review')|list|length %}
+{% set rejected_count = total_candidates - shortlisted_count - experience_gap_count - review_count %}
+
+<!-- Clickable Candidate Categories -->
+<div class="result-card full-width">
+
+    <div class="result-card-header">
+        <div class="result-title">
+            <div class="small-icon purple">
+                <i class="ti ti-filter"></i>
+            </div>
+            <h2>Candidate Categories</h2>
+        </div>
+    </div>
+
+    <p style="color:var(--text-muted, #64748b);">
+        Select a category to view the candidates in that group.
+    </p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px; margin-top:16px;">
+
+        <button type="button"
+                class="candidate-filter-card"
+                onclick="filterCandidates('Shortlisted', this)"
+                style="text-align:left; cursor:pointer; padding:18px; border:1px solid var(--border-color, #e2e8f0); border-radius:12px; background:rgba(34,197,94,0.08); color:inherit;">
+
+            <strong>Shortlisted Candidates</strong>
+            <h2 data-count="Shortlisted" style="margin:8px 0 0;">{{ shortlisted_count }}</h2>
+        </button>
+
+        <button type="button"
+                class="candidate-filter-card"
+                onclick="filterCandidates('Not Shortlisted', this)"
+                style="text-align:left; cursor:pointer; padding:18px; border:1px solid var(--border-color, #e2e8f0); border-radius:12px; background:rgba(239,68,68,0.08); color:inherit;">
+
+            <strong>Not Shortlisted</strong>
+            <h2 data-count="Not Shortlisted" style="margin:8px 0 0;">{{ rejected_count }}</h2>
+        </button>
+
+        <button type="button"
+                class="candidate-filter-card"
+                onclick="filterCandidates('Needs Manual Review', this)"
+                style="text-align:left; cursor:pointer; padding:18px; border:1px solid var(--border-color, #e2e8f0); border-radius:12px; background:rgba(245,158,11,0.10); color:inherit;">
+
+            <strong>Needs Manual Review</strong>
+            <h2 data-count="Needs Manual Review" style="margin:8px 0 0;">{{ review_count }}</h2>
+        </button>
+
+        <button type="button"
+                class="candidate-filter-card"
+                onclick="filterCandidates('Recommended – Experience Gap', this)"
+                style="text-align:left; cursor:pointer; padding:18px; border:1px solid var(--border-color, #e2e8f0); border-radius:12px; background:rgba(59,130,246,0.08); color:inherit;">
+
+            <strong>Experience Gap</strong>
+            <h2 data-count="Recommended – Experience Gap" style="margin:8px 0 0;">{{ experience_gap_count }}</h2>
+        </button>
+
+        <button type="button"
+                class="candidate-filter-card"
+                onclick="filterCandidates('all', this)"
+                style="text-align:left; cursor:pointer; padding:18px; border:1px solid var(--border-color, #e2e8f0); border-radius:12px; background:rgba(100,116,139,0.08); color:inherit;">
+
+            <strong>All Candidates</strong>
+            <h2 style="margin:8px 0 0;">{{ total_candidates }}</h2>
+        </button>
+
+    </div>
+</div>
+
+<!-- Candidate Ranking: hidden initially -->
+<div class="result-card full-width"
+     id="candidate-ranking"
+     style="display:none;">
+
+    <div class="result-card-header">
+        <div class="result-title">
+            <div class="small-icon purple">
+                <i class="ti ti-list"></i>
+            </div>
+            <h2>Candidate Ranking</h2>
+        </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; margin-top:20px;">
+
+            <thead>
+                <tr>
+                    <th style="padding:12px; text-align:left;">Rank</th>
+                    <th style="padding:12px; text-align:left;">Candidate ID</th>
+                    <th style="padding:12px; text-align:left;">Resume</th>
+                    <th style="padding:12px; text-align:left;">Match Score</th>
+                    <th style="padding:12px; text-align:left;">Matching Skills</th>
+                    <th style="padding:12px; text-align:left;">Missing Skills</th>
+                    <th style="padding:12px; text-align:left;">Status</th>
+                    <th style="padding:12px; text-align:left;">Interview</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for candidate in candidates %}
+
+                <tr class="candidate-table-row"
+                    data-status="{{ candidate.status }}"
+                    data-name="{{ candidate.name }}"
+                    data-id="{{ candidate.candidate_id }}"
+                    data-interview-url="{{ url_for('mock_interview', candidate_name=candidate.name) }}">
+
+                    <td style="padding:12px;">
+                        <strong>{{ loop.index }}</strong>
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ candidate.candidate_id }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ candidate.name }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        <strong>{{ candidate.match_score }}%</strong>
+                    </td>
+
+                    <td style="padding:12px;">
+                        {% if candidate.matched_skills %}
+                            {% for skill in candidate.matched_skills %}
+                                <span class="skill success-skill">{{ skill }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span>None</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {% if candidate.missing_skills %}
+                            {% for skill in candidate.missing_skills %}
+                                <span class="skill danger-skill">{{ skill }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span>None</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="status-cell" style="padding:12px;">
+                        {% if candidate.status == "Shortlisted" %}
+                            <span class="skill success-skill">{{ candidate.status }}</span>
+
+                        {% elif candidate.status == "Recommended – Experience Gap" %}
+                            <span class="skill">{{ candidate.status }}</span>
+
+                        {% elif candidate.status == "Needs Manual Review" %}
+                            <span class="skill"
+                                  style="background:rgba(245,158,11,0.15); color:#b45309;">
+                                {{ candidate.status }}
+                            </span>
+
+                        {% else %}
+                            <span class="skill danger-skill">{{ candidate.status }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="interview-cell" style="padding:12px;">
+                        {% if candidate.status == "Shortlisted" %}
+                            <a href="{{ url_for('mock_interview', candidate_name=candidate.name) }}"
+                               class="secondary-button">
+                                <i class="ti ti-message-circle"></i>
+                                Interview
+                            </a>
+
+                        {% elif candidate.status in ["Needs Manual Review", "Recommended – Experience Gap"] %}
+                            <button type="button" class="secondary-button" onclick="decide(this, 'keep')">Shortlist</button>
+                            <button type="button" class="secondary-button" onclick="decide(this, 'reject')">Reject</button>
+
+                        {% else %}
+                            <span>Not Available</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Individual Candidate Details: hidden initially -->
+{% for candidate in candidates %}
+
+<div class="result-card full-width candidate-detail-card"
+     id="candidate-{{ candidate.candidate_id }}"
+     data-status="{{ candidate.status }}"
+     style="display:none;">
+
+    <div class="result-card-header">
+        <div class="result-title">
+            <div class="small-icon success">
+                <i class="ti ti-user"></i>
+            </div>
+
+            <h2>{{ candidate.name }}</h2>
+
+            <span style="margin-left:10px; color:var(--text-muted, #64748b);">
+                {{ candidate.candidate_id }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Score and Status -->
+    <p>
+        Match Score:
+        <strong>{{ candidate.match_score }}%</strong>
+
+        &nbsp; | &nbsp;
+
+        Status:
+        <strong class="candidate-current-status">{{ candidate.status }}</strong>
+    </p>
+
+    <!-- Shortlisting Reason -->
+    {% if candidate.status_reason %}
+        <p style="margin:16px 0;">
+            <strong>Shortlisting reason:</strong>
+            {{ candidate.status_reason }}
+        </p>
+    {% endif %}
+
+    <!-- Warnings -->
+    {% for w in candidate.warnings %}
+        <p style="color:#b45309;">
+            &#9888; {{ w }}
+        </p>
+    {% endfor %}
+
+    <!-- Matching Skills -->
+    <h3>Matching Skills</h3>
+
+    {% if candidate.matched_skills %}
+        <div class="skill-list">
+            {% for skill in candidate.matched_skills %}
+                <span class="skill success-skill">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No matching skills found.</p>
+    {% endif %}
+
+    <!-- Missing Skills -->
+    <h3 style="margin-top:20px;">Missing Skills</h3>
+
+    {% if candidate.missing_skills %}
+        <div class="skill-list">
+            {% for skill in candidate.missing_skills %}
+                <span class="skill danger-skill">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No missing skills detected.</p>
+    {% endif %}
+
+    <!-- Remarks -->
+    <h3 style="margin-top:20px;">Remarks</h3>
+
+    {% if candidate.suggestions %}
+        <ul class="clean-list">
+
+            {% for suggestion in candidate.suggestions %}
+
+                {% if suggestion in (candidate.highlight_remarks|default([])) %}
+
+                    <li style="margin:8px 0;
+                               padding:12px 14px;
+                               border-radius:8px;
+                               border-left:4px solid #f59e0b;
+                               background:rgba(245,158,11,0.15);
+                               color:#92400e;
+                               font-weight:600;">
+                        {{ suggestion }}
+                    </li>
+
+                {% else %}
+
+                    <li>
+                        <i class="ti ti-chevron-right"></i>
+                        {{ suggestion }}
+                    </li>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </ul>
+    {% else %}
+        <p>No remarks available.</p>
+    {% endif %}
+
+    <!-- Mock Interview -->
+    {% if candidate.status == "Shortlisted" %}
+
+        <div class="candidate-detail-interview" style="margin-top:25px;">
+            <a href="{{ url_for('mock_interview', candidate_name=candidate.name) }}"
+               class="secondary-button">
+
+                <i class="ti ti-eye"></i>
+                Interview
+
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endfor %}
+
+<!-- Actions -->
+<div class="result-actions">
+
+    <a href="/" class="secondary-button">
+        <i class="ti ti-refresh"></i>
+        Analyze More Resumes
+    </a>
+
+    <a href="/dashboard" class="primary-button">
+        Go to Dashboard
+        <i class="ti ti-arrow-right"></i>
+    </a>
+
+</div>
+
+<!-- Category Filtering -->
+<script>
+
+function filterCandidates(status, clickedButton) {
+
+    // Highlight selected button
+    document.querySelectorAll('.candidate-filter-card').forEach(function(card) {
+        card.style.outline = 'none';
+        card.style.boxShadow = 'none';
+    });
+
+    if (clickedButton) {
+        clickedButton.style.outline = '2px solid var(--accent, #6366f1)';
+        clickedButton.style.boxShadow = '0 0 0 3px rgba(99,102,241,0.12)';
+    }
+
+    // Show candidate ranking after button click
+    const ranking = document.getElementById('candidate-ranking');
+
+    ranking.style.display = 'block';
+
+    // Filter ranking rows
+    document.querySelectorAll('.candidate-table-row').forEach(function(row) {
+
+        row.style.display =
+            (status === 'all' || row.dataset.status === status)
+                ? ''
+                : 'none';
+
+    });
+
+    // Filter candidate detail cards
+    document.querySelectorAll('.candidate-detail-card').forEach(function(card) {
+
+        card.style.display =
+            (status === 'all' || card.dataset.status === status)
+                ? ''
+                : 'none';
+
+    });
+
+    // Scroll to candidate ranking
+    ranking.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+
+}
+
+function decide(btn, decision) {
+    const row = btn.closest('tr');
+
+    fetch("{{ url_for('manual_decision') }}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({candidate_id: row.dataset.id, decision: decision})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.success) {
+            alert(data.error || 'Could not save the decision.');
+            return;
+        }
+
+        const kept = decision === 'keep';
+        const newStatus = kept ? 'Shortlisted' : 'Not Shortlisted';
+
+        row.dataset.status = newStatus;
+
+        const detail = document.getElementById('candidate-' + row.dataset.id);
+        if (detail) {
+            detail.dataset.status = newStatus;
+            const detailStatus = detail.querySelector('.candidate-current-status');
+            if (detailStatus) detailStatus.textContent = newStatus + ' (manual)';
+            const detailInterview = detail.querySelector('.candidate-detail-interview');
+            if (kept && !detailInterview) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'candidate-detail-interview';
+                wrapper.style.marginTop = '25px';
+                const interviewLink = document.createElement('a');
+                interviewLink.href = row.dataset.interviewUrl;
+                interviewLink.className = 'secondary-button';
+                interviewLink.textContent = 'Interview';
+                wrapper.appendChild(interviewLink);
+                detail.appendChild(wrapper);
+            } else if (!kept && detailInterview) {
+                detailInterview.remove();
+            }
+        }
+
+        const badge = document.createElement('span');
+        badge.className = 'skill ' + (kept ? 'success-skill' : 'danger-skill');
+        badge.textContent = newStatus + ' (manual)';
+        row.querySelector('.status-cell').replaceChildren(badge);
+
+        const cell = row.querySelector('.interview-cell');
+        if (kept) {
+            const link = document.createElement('a');
+            link.href = row.dataset.interviewUrl;
+            link.className = 'secondary-button';
+            link.textContent = 'Interview';
+            cell.replaceChildren(link);
+        } else {
+            const none = document.createElement('span');
+            none.textContent = 'Not Available';
+            cell.replaceChildren(none);
+        }
+
+        updateCounts();
+    })
+    .catch(function() {
+        alert('Could not save the decision. Please try again.');
+    });
+}
+
+function updateCounts() {
+    document.querySelectorAll('[data-count]').forEach(function(el) {
+        const status = el.dataset.count;
+        el.textContent = document.querySelectorAll(
+            '.candidate-table-row[data-status="' + status + '"]'
+        ).length;
+    });
+
+    // Recalculate the rejected total as all candidates outside the other groups.
+    const total = document.querySelectorAll('.candidate-table-row').length;
+    const shortlisted = document.querySelectorAll('.candidate-table-row[data-status="Shortlisted"]').length;
+    const review = document.querySelectorAll('.candidate-table-row[data-status="Needs Manual Review"]').length;
+    const experience = document.querySelectorAll('.candidate-table-row[data-status="Recommended – Experience Gap"]').length;
+    const rejected = Math.max(0, total - shortlisted - review - experience);
+    const rejectedCount = document.querySelector('[data-count="Not Shortlisted"]');
+    if (rejectedCount) rejectedCount.textContent = rejected;
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Resume Matcher{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-header">
+
+    <div>
+
+        <span class="eyebrow">
+            AI Career Assistant
+        </span>
+
+        <h1>Dashboard</h1>
+
+        <p>
+            Manage your resume analysis and career preparation.
+        </p>
+
+    </div>
+
+</section>
+
+
+<div class="dashboard-grid">
+
+
+    <!-- Resume Analysis -->
+
+    <a href="/" class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-file-search"></i>
+        </div>
+
+        <div>
+
+            <h3>Resume Analysis</h3>
+
+            <p>
+                Match your resume with a job description.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </a>
+
+
+    <!-- Interview Answers (recruiter only) -->
+
+    {% if session.get('is_recruiter') %}
+    <a href="{{ url_for('recruiter_interviews') }}" class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-clipboard-text"></i>
+        </div>
+
+        <div>
+
+            <h3>View Interview Answers</h3>
+
+            <p>
+                Review candidate answers, accuracy and feedback.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </a>
+    {% endif %}
+
+
+    <!-- Missing Skills -->
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-list-check"></i>
+        </div>
+
+        <div>
+
+            <h3>Missing Skills</h3>
+
+            <p>
+                Identify skills that may be missing from your resume.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </div>
+
+
+    <!-- AI Suggestions -->
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-sparkles"></i>
+        </div>
+
+        <div>
+
+            <h3>AI Suggestions</h3>
+
+            <p>
+                Get suggestions to improve your resume.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </div>
+
+
+    <!-- Mock Interview -->
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-microphone"></i>
+        </div>
+
+        <div>
+
+            <h3>Mock Interview</h3>
+
+            <p>
+                Practice interview questions based on the job description.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </div>
+
+
+    <!-- AI Chat -->
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-message-circle"></i>
+        </div>
+
+        <div>
+
+            <h3>AI Career Chat</h3>
+
+            <p>
+                Ask questions about your resume and career preparation.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </div>
+
+
+    <!-- Interview Questions -->
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-icon">
+            <i class="ti ti-help-circle"></i>
+        </div>
+
+        <div>
+
+            <h3>Interview Questions</h3>
+
+            <p>
+                Prepare with technical and HR interview questions.
+            </p>
+
+        </div>
+
+        <i class="ti ti-chevron-right card-arrow"></i>
+
+    </div>
+
+
+</div>
+
+{% endblock %}

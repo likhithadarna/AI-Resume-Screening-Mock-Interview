@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interview report - {{ interview.candidate_name }}</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0;
+               padding: 32px 16px; color: #1f2937; }
+        .wrap { max-width: 860px; margin: 0 auto; }
+        a.back { color: #2563eb; text-decoration: none; font-size: 14px; }
+        h1 { margin: 8px 0 4px; }
+        .sub { color: #6b7280; margin-bottom: 20px; }
+        .flash { background: #fef3c7; padding: 10px 14px; border-radius: 8px;
+                 margin-bottom: 14px; }
+        .summary { background: #fff; border-radius: 12px; padding: 18px 22px;
+                   margin-bottom: 18px; display: flex; gap: 32px;
+                   align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+        .big { font-size: 40px; font-weight: 700; }
+        .card { background: #fff; border-radius: 12px; padding: 20px 22px;
+                margin-bottom: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+        .qhead { display: flex; justify-content: space-between; gap: 12px; }
+        .q { font-weight: 600; }
+        .badge { font-weight: 700; padding: 4px 12px; border-radius: 999px;
+                 white-space: nowrap; height: fit-content; }
+        .good { background: #dcfce7; color: #166534; }
+        .mid  { background: #fef9c3; color: #854d0e; }
+        .bad  { background: #fee2e2; color: #991b1b; }
+        .none { background: #e5e7eb; color: #374151; }
+        .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+                 color: #6b7280; margin: 14px 0 4px; }
+        .text { white-space: pre-wrap; line-height: 1.55; }
+        ul { margin: 4px 0 0; padding-left: 20px; }
+        button { background: #2563eb; color: #fff; border: 0; padding: 8px 16px;
+                 border-radius: 8px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a class="back" href="{{ url_for('recruiter_interviews') }}">&larr; All interviews</a>
+    <h1>{{ interview.candidate_name }}</h1>
+    <div class="sub">Interview #{{ interview.id }} &middot; {{ interview.created_at }}
+        &middot; {{ interview.status|replace('_', ' ')|capitalize }}</div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <div class="summary">
+        <div>
+            <div class="label" style="margin:0">Overall accuracy</div>
+            <div class="big">{% if overall_accuracy is not none %}{{ overall_accuracy }}%{% else %}&mdash;{% endif %}</div>
+        </div>
+        {% if failed_count %}
+        <form method="POST" action="{{ url_for('recruiter_re_evaluate', interview_id=interview.id) }}">
+            <div style="margin-bottom:6px">{{ failed_count }} answer(s) could not be evaluated.</div>
+            <button type="submit">Re-run evaluation</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% for q in questions %}
+    {% set acc = q.accuracy %}
+    <div class="card">
+        <div class="qhead">
+            <div class="q">Question {{ q.question_number }}: {{ q.question }}</div>
+            {% if q.answer_status == 'skipped' %}
+                <span class="badge none">Skipped</span>
+            {% elif acc is none %}
+                <span class="badge none">{{ 'Evaluation failed' if q.evaluation_status == 'failed' else 'Evaluating' }}</span>
+            {% else %}
+                <span class="badge {{ 'good' if acc >= 80 else ('mid' if acc >= 50 else 'bad') }}">{{ acc|round|int }}%{% if q.verdict %} &middot; {{ q.verdict }}{% endif %}</span>
+            {% endif %}
+        </div>
+
+        {% if q.answer_status == 'answered' %}
+            <div class="label">Candidate answer</div>
+            <div class="text">{{ q.answer }}</div>
+
+            {% if q.reference_answer %}
+                <div class="label">Reference answer (AI-generated)</div>
+                <div class="text">{{ q.reference_answer }}</div>
+            {% endif %}
+
+            {% if q.covered %}
+                <div class="label">Concepts covered</div>
+                <ul>{% for c in q.covered %}<li>{{ c }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if q.missing %}
+                <div class="label">Missing concepts</div>
+                <ul>{% for c in q.missing %}<li>{{ c }}</li>{% endfor %}</ul>
+            {% endif %}
+
+            {% if q.feedback %}
+                <div class="label">Feedback</div>
+                <div class="text">{{ q.feedback }}</div>
+            {% endif %}
+            {% if q.submitted_at %}
+                <div class="label">Submitted</div>
+                <div>{{ q.submitted_at }}</div>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="card">No answers have been submitted yet.</div>
+    {% endfor %}
+</div>
+</body>
+</html>

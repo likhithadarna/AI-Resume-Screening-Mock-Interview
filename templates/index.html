@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #263b80;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 22px 0 10px;
+        }
+
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 220px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+
+        .help-text {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .selected-files {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 7px;
+            background: #f4f6fb;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #263b80;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1b2b61;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            background: #fff0f0;
+            color: #a12626;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin-top: 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>AI Resume Screening System</h1>
+
+        <p class="subtitle">
+            Upload resumes and compare candidates with a Job Description.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form
+            id="resumeForm"
+            action="{{ url_for('upload') }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+            <label for="resumes">
+                Upload Resumes
+            </label>
+
+            <input
+                type="file"
+                id="resumes"
+                name="resumes"
+                accept=".pdf,.doc,.docx"
+                multiple
+                required
+            >
+
+            <p class="help-text">
+                Supported formats: PDF, DOC, DOCX. You can select multiple resumes.
+            </p>
+
+            <div
+                id="selectedFiles"
+                class="selected-files"
+                aria-live="polite"
+            >
+                No resumes selected.
+            </div>
+
+            <label for="job_description">
+                Job Description
+            </label>
+
+            <textarea
+                id="job_description"
+                name="job_description"
+                placeholder="Paste the complete Job Description here..."
+                required
+            ></textarea>
+
+            <button type="submit" id="analyzeButton">
+                Analyze Resumes
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("resumes");
+        const selectedFilesBox = document.getElementById("selectedFiles");
+        const resumeForm = document.getElementById("resumeForm");
+        const analyzeButton = document.getElementById("analyzeButton");
+
+        let selectedFiles = [];
+
+        fileInput.addEventListener("change", function () {
+            const newFiles = Array.from(this.files);
+
+            newFiles.forEach(function (file) {
+                const extension = file.name
+                    .split(".")
+                    .pop()
+                    .toLowerCase();
+
+                if (!["pdf", "doc", "docx"].includes(extension)) {
+                    alert(
+                        file.name +
+                        " is not supported. Select PDF, DOC, or DOCX files."
+                    );
+                    return;
+                }
+
+                const alreadySelected = selectedFiles.some(function (existing) {
+                    return (
+                        existing.name === file.name &&
+                        existing.size === file.size &&
+                        existing.lastModified === file.lastModified
+                    );
+                });
+
+                if (!alreadySelected) {
+                    selectedFiles.push(file);
+                }
+            });
+
+            updateSelectedFiles();
+            updateFileInput();
+        });
+
+        function updateSelectedFiles() {
+            selectedFilesBox.innerHTML = "";
+
+            if (selectedFiles.length === 0) {
+                selectedFilesBox.textContent = "No resumes selected.";
+                return;
+            }
+
+            const heading = document.createElement("strong");
+            heading.textContent =
+                "Selected resumes (" + selectedFiles.length + "):";
+
+            selectedFilesBox.appendChild(heading);
+
+            const list = document.createElement("ul");
+
+            selectedFiles.forEach(function (file, index) {
+                const item = document.createElement("li");
+                item.style.marginTop = "8px";
+
+                const fileName = document.createElement("span");
+                fileName.textContent =
+                    file.name + " (" +
+                    (file.size / 1024).toFixed(1) + " KB) ";
+
+                const removeButton = document.createElement("button");
+                removeButton.type = "button";
+                removeButton.textContent = "Remove";
+                removeButton.style.width = "auto";
+                removeButton.style.padding = "5px 10px";
+                removeButton.style.margin = "0 0 0 8px";
+                removeButton.style.fontSize = "12px";
+                removeButton.style.background = "#b42318";
+
+                removeButton.addEventListener("click", function () {
+                    selectedFiles.splice(index, 1);
+                    updateSelectedFiles();
+                    updateFileInput();
+                });
+
+                item.appendChild(fileName);
+                item.appendChild(removeButton);
+                list.appendChild(item);
+            });
+
+            selectedFilesBox.appendChild(list);
+        }
+
+        function updateFileInput() {
+            const dataTransfer = new DataTransfer();
+
+            selectedFiles.forEach(function (file) {
+                dataTransfer.items.add(file);
+            });
+
+            fileInput.files = dataTransfer.files;
+        }
+
+        resumeForm.addEventListener("submit", function (event) {
+            if (selectedFiles.length === 0) {
+                event.preventDefault();
+                alert("Please select at least one resume.");
+                return;
+            }
+
+            const jobDescription = document
+                .getElementById("job_description")
+                .value.trim();
+
+            if (!jobDescription) {
+                event.preventDefault();
+                alert("Please enter the Job Description.");
+                return;
+            }
+
+            analyzeButton.disabled = true;
+            analyzeButton.textContent = "Analyzing Resumes...";
+        });
+    </script>
+</body>
+</html>

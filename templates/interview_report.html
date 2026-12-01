@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Completed{% endblock %}
+
+{% block content %}
+
+<style>
+.completion-card {
+    max-width: 700px;
+    margin: 50px auto;
+    padding: 45px 30px;
+    text-align: center;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.completion-icon {
+    width: 95px;
+    height: 95px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+}
+
+.completion-card h1 {
+    margin-bottom: 15px;
+    font-size: 28px;
+    color: var(--text-color, #1e293b);
+}
+
+.completion-card p {
+    color: var(--muted-color, #64748b);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.completion-status {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 9px 18px;
+    border-radius: 25px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.accuracy-report {
+    margin-top: 35px;
+    padding: 26px 28px;
+    text-align: left;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 16px;
+}
+
+.accuracy-report h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-color, #1e293b);
+}
+
+.accuracy-overall {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.accuracy-overall.good { color: #16a34a; }
+.accuracy-overall.mid  { color: #d97706; }
+.accuracy-overall.low  { color: #dc2626; }
+
+.accuracy-caption {
+    margin: 10px 0 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    font-size: 15px;
+}
+
+.accuracy-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.accuracy-table th,
+.accuracy-table td {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    font-size: 16px;
+    color: var(--text-color, #1e293b);
+}
+
+.accuracy-table th {
+    font-weight: 600;
+    text-align: left;
+}
+
+.accuracy-table th:last-child,
+.accuracy-table td:last-child {
+    text-align: right;
+}
+
+.accuracy-table tr:last-child td {
+    border-bottom: none;
+}
+
+.accuracy-empty {
+    margin: 0;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .accuracy-report {
+        padding: 20px 16px;
+    }
+
+    .accuracy-overall {
+        font-size: 34px;
+    }
+
+    .completion-card {
+        margin: 25px 10px;
+        padding: 30px 20px;
+    }
+
+    .completion-card h1 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="completion-card">
+
+    <div class="completion-icon">
+        <i class="ti ti-check"></i>
+    </div>
+
+    <h1>Interview Completed!</h1>
+
+    <p>
+        Thank you for participating in the AI mock interview.
+        Your responses have been submitted successfully.
+    </p>
+
+    <p>
+        Your interview session has ended.
+        You may now close this page.
+    </p>
+
+    <div class="completion-status">
+        <i class="ti ti-circle-check"></i>
+        Completed
+    </div>
+
+
+
+</div>
+
+{% endblock %}

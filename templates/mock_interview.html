@@ -1,0 +1,1026 @@
+
+{% extends "base.html" %}
+{% block title %}AI Voice Mock Interview{% endblock %}
+{% block content %}
+
+<style>
+:root {
+    --card-bg: #ffffff;
+    --border-color: #e5e7eb;
+    --text-primary: #1e293b;
+    --text-muted: #64748b;
+    --bubble-bg: #f8fafc;
+    --accent-blue: #2563eb;
+}
+
+.voice-interview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 28px auto;
+    min-height: 490px;
+}
+
+.interview-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.panel-heading {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+}
+
+.ai-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+}
+
+/* FEMALE INTERVIEWER PORTRAIT */
+
+.avatar-frame {
+    width: 260px;
+    height: 260px;
+    border-radius: 22px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 10px 25px rgba(37,99,235,0.10);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.35s ease;
+}
+
+#interviewerPortrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#avatarPlayBtn {
+    position: absolute;
+    z-index: 5;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    margin: 0;
+}
+
+.avatar-frame.speaking {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 5px rgba(37,99,235,0.10),
+                0 10px 30px rgba(37,99,235,0.20);
+}
+
+.avatar-frame.listening {
+    border-color: #34d399;
+    box-shadow: 0 0 0 5px rgba(16,185,129,0.10);
+}
+
+.avatar-frame.responding {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 5px rgba(139,92,246,0.10);
+}
+
+/* QUESTION */
+
+.question-bubble {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: var(--bubble-bg);
+    border: 1px solid #edf2f7;
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: left;
+}
+
+.status-text {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* CANDIDATE PANEL */
+
+.candidate-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    flex-grow: 1;
+}
+
+.mic-circle {
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.35s ease;
+    margin-bottom: 6px;
+}
+
+.candidate-content.listening .mic-circle {
+    background: #dbeafe;
+    color: var(--accent-blue);
+    animation: micRadar 1.5s infinite;
+}
+
+@keyframes micRadar {
+    0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+    70% { box-shadow: 0 0 0 18px rgba(37,99,235,0); }
+    100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+}
+
+.candidate-heading {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.candidate-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+    max-width: 320px;
+}
+
+.start-interview-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 25px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background 0.2s ease;
+}
+
+.start-interview-btn:hover {
+    background: #1d4ed8;
+}
+
+.start-interview-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .voice-interview {
+        grid-template-columns: 1fr;
+    }
+
+    .avatar-frame {
+        width: 220px;
+        height: 220px;
+    }
+}
+</style>
+
+<div class="voice-interview">
+
+    <!-- AI INTERVIEWER -->
+
+    <section class="interview-panel">
+        <div>
+            <div class="panel-heading">AI Interviewer</div>
+
+            <div class="ai-content">
+
+                <div class="avatar-frame" id="avatarFrame">
+
+                    <img
+                        id="interviewerPortrait"
+                        src="{{ url_for('static', filename='images/interviewer/option1_interviewer.png') }}"
+                        alt="AI Female Interviewer"
+                    >
+
+                    <button
+                        type="button"
+                        id="avatarPlayBtn"
+                        class="start-interview-btn"
+                        style="display:none;"
+                    >
+                        Tap to play interviewer
+                    </button>
+
+                </div>
+
+                <div class="question-bubble" id="interviewQuestion">
+                    {{ question }}
+                </div>
+
+                <p class="status-text" id="aiStatus">
+                    Preparing AI interviewer...
+                </p>
+
+            </div>
+        </div>
+
+        <div class="status-text"
+             style="font-weight:600;"
+             id="questionCounter">
+            Question {{ question_number }}
+        </div>
+    </section>
+
+    <!-- CANDIDATE -->
+
+    <section class="interview-panel">
+
+        <div class="candidate-content" id="candidatePanel">
+
+            <div class="mic-circle" id="micCircle">
+
+                <svg width="38" height="38"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+
+                </svg>
+
+            </div>
+
+            <h3 class="candidate-heading" id="candidateHeading">
+                Welcome to your interview
+            </h3>
+
+            <p class="candidate-desc" id="voiceStatus">
+                Press Start Interview to begin.
+            </p>
+
+            <button
+                type="button"
+                class="start-interview-btn"
+                id="startInterviewBtn"
+                disabled
+            >
+                Loading interviewer...
+            </button>
+
+        </div>
+    </section>
+</div>
+
+<!-- HIDDEN ANSWER FORM -->
+
+<form
+    id="answerForm"
+    method="POST"
+    action="{{ url_for('submit_answer') }}"
+    style="display:none;"
+>
+    <input type="hidden"
+           name="interview_id"
+           value="{{ interview_id }}">
+
+    <input type="hidden"
+           name="answer_status"
+           id="answerStatus"
+           value="answered">
+
+    <textarea id="answerInput" name="answer"></textarea>
+</form>
+
+<script>
+(() => {
+
+    "use strict";
+
+    // DOM ELEMENTS
+
+    const avatarFrame = document.getElementById("avatarFrame");
+    const avatarPlayBtn = document.getElementById("avatarPlayBtn");
+    const aiStatus = document.getElementById("aiStatus");
+
+    const candidatePanel = document.getElementById("candidatePanel");
+    const candidateHeading = document.getElementById("candidateHeading");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    const startButton = document.getElementById("startInterviewBtn");
+
+    const answerForm = document.getElementById("answerForm");
+    const answerInput = document.getElementById("answerInput");
+    const answerStatus = document.getElementById("answerStatus");
+
+    const questionText = document
+        .getElementById("interviewQuestion")
+        .textContent.trim();
+
+    // SETTINGS
+
+    const SILENCE_TIMEOUT_MS = 3800;
+    const NO_ANSWER_TIMEOUT_MS = 32000;
+
+    let remainingSeconds =
+        {{ remaining_seconds|default(900, true)|int }};
+
+    let interviewDeadline = Date.now() + remainingSeconds * 1000;
+
+    let avatarReady = false;
+    let audioPlayer = new Audio();
+    let currentAudioUrl = null;
+
+    let recognition = null;
+
+    let fullTranscript = "";
+    let interimText = "";
+
+    let answerSent = false;
+    let speechId = 0;
+
+    let isSpeaking = false;
+    let isListening = false;
+    let shouldListen = false;
+    let submitted = false;
+    let started = false;
+
+    let silenceTimer = null;
+    let noAnswerTimer = null;
+    let restartTimer = null;
+    let deadlineTimer = null;
+    let fallbackSubmitTimer = null;
+
+    const interviewStartedKey =
+        "interview_started_{{ interview_id }}";
+
+    // INITIALIZE THE PORTRAIT INTERVIEWER
+
+    async function initializeAvatar() {
+
+        const portrait = document.getElementById(
+            "interviewerPortrait"
+        );
+
+        if (!portrait.complete || portrait.naturalWidth === 0) {
+
+            portrait.addEventListener("load", enableInterviewer, {
+                once: true
+            });
+
+            portrait.addEventListener("error", () => {
+
+                aiStatus.textContent =
+                    "Unable to load interviewer portrait.";
+
+                startButton.disabled = true;
+                startButton.textContent = "Portrait unavailable";
+
+            }, { once: true });
+
+            return;
+        }
+
+        enableInterviewer();
+    }
+
+    function enableInterviewer() {
+
+        avatarReady = true;
+
+        aiStatus.textContent =
+            "AI interviewer is ready.";
+
+        startButton.disabled = false;
+        startButton.textContent = "Start Interview";
+
+        if (
+            sessionStorage.getItem(interviewStartedKey) === "true"
+        ) {
+            beginInterview();
+        }
+    }
+
+    // AVATAR STATES
+
+    function setAvatarState(state) {
+
+        avatarFrame.classList.remove(
+            "speaking",
+            "listening",
+            "responding"
+        );
+
+        if (state) {
+            avatarFrame.classList.add(state);
+        }
+    }
+
+    // STOP AUDIO
+
+    function stopSpeech() {
+
+        speechId++;
+
+        audioPlayer.pause();
+
+        try {
+            audioPlayer.currentTime = 0;
+        } catch (error) {
+            // Audio may not have loaded yet.
+        }
+
+        isSpeaking = false;
+
+        setAvatarState("");
+    }
+
+    // GENERATE AND PLAY INTERVIEWER AUDIO
+
+    async function speakText(
+        text,
+        state,
+        onFinished,
+        onBlocked
+    ) {
+
+        if (!avatarReady) {
+
+            aiStatus.textContent =
+                "The interviewer is still loading.";
+
+            if (onBlocked) onBlocked();
+
+            return;
+        }
+
+        stopSpeech();
+
+        const id = speechId;
+
+        isSpeaking = true;
+
+        setAvatarState(state);
+
+        try {
+
+            const response = await fetch(
+                "/generate_interviewer_audio",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        text: text
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Audio generation failed: " + response.status
+                );
+            }
+
+            const audioBlob = await response.blob();
+
+            if (id !== speechId) return;
+
+            if (!audioBlob || audioBlob.size === 0) {
+                throw new Error("Generated audio is empty.");
+            }
+
+            if (currentAudioUrl) {
+                URL.revokeObjectURL(currentAudioUrl);
+            }
+
+            currentAudioUrl = URL.createObjectURL(audioBlob);
+
+            audioPlayer.src = currentAudioUrl;
+
+            await new Promise((resolve, reject) => {
+
+                audioPlayer.onended = resolve;
+
+                audioPlayer.onerror = () => {
+                    reject(new Error("Audio playback failed."));
+                };
+
+                audioPlayer.play().then(resolvePlayback => {
+                    // Playback started successfully.
+                }).catch(reject);
+
+            });
+
+            if (id !== speechId) return;
+
+            isSpeaking = false;
+
+            setAvatarState("");
+
+            if (onFinished) {
+                onFinished();
+            }
+
+        } catch (error) {
+
+            if (id !== speechId) return;
+
+            console.error("Interviewer speech error:", error);
+
+            isSpeaking = false;
+
+            setAvatarState("");
+
+            aiStatus.textContent =
+                "Unable to play interviewer audio.";
+
+            if (onBlocked) {
+                onBlocked();
+            }
+        }
+    }
+
+    // ASK THE QUESTION
+
+    function speakQuestion() {
+
+        if (submitted || !avatarReady) return;
+
+        stopListening();
+
+        avatarPlayBtn.style.display = "none";
+
+        aiStatus.textContent =
+            "AI interviewer is asking the question.";
+
+        candidateHeading.textContent = "Please listen";
+
+        voiceStatus.textContent =
+            "The AI interviewer is asking you a question.";
+
+        speakText(
+            questionText,
+            "speaking",
+            onQuestionFinished,
+            showPlayButton
+        );
+    }
+
+    // SHOW PLAY BUTTON IF AUDIO CANNOT PLAY
+
+    function showPlayButton() {
+
+        avatarPlayBtn.style.display = "block";
+
+        aiStatus.textContent =
+            "Click the button to hear the interviewer.";
+
+        voiceStatus.textContent =
+            "Please click the play button to hear the question.";
+    }
+
+    avatarPlayBtn.addEventListener(
+        "click",
+        speakQuestion
+    );
+
+    // QUESTION FINISHED - START LISTENING
+
+    function onQuestionFinished() {
+
+        if (submitted) return;
+
+        setAvatarState("listening");
+
+        aiStatus.textContent =
+            "Listening for your answer...";
+
+        candidateHeading.textContent =
+            "Your turn to answer";
+
+        voiceStatus.textContent =
+            "Listening for your answer. Speak now.";
+
+        startListening();
+    }
+
+    // SPEECH RECOGNITION
+
+    function currentAnswer() {
+
+        return (
+            fullTranscript + " " + interimText
+        ).trim();
+    }
+
+    function initializeRecognition() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            voiceStatus.textContent =
+                "Speech recognition is unavailable. Please use Google Chrome.";
+
+            return false;
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = "en-IN";
+
+        recognition.onstart = () => {
+
+            isListening = true;
+
+            candidatePanel.classList.add("listening");
+
+            setAvatarState("listening");
+        };
+
+        recognition.onresult = (event) => {
+
+            if (submitted || isSpeaking) return;
+
+            let interimTranscript = "";
+
+            for (
+                let i = event.resultIndex;
+                i < event.results.length;
+                i++
+            ) {
+
+                const transcript =
+                    event.results[i][0].transcript.trim();
+
+                if (event.results[i].isFinal) {
+
+                    fullTranscript +=
+                        (fullTranscript ? " " : "") + transcript;
+
+                } else {
+
+                    interimTranscript += transcript;
+                }
+            }
+
+            interimText = interimTranscript;
+
+            clearTimeout(silenceTimer);
+
+            if (currentAnswer()) {
+
+                clearTimeout(noAnswerTimer);
+
+                voiceStatus.textContent =
+                    "I am listening to your answer...";
+
+                silenceTimer = setTimeout(() => {
+
+                    submitCandidateAnswer("answered");
+
+                }, SILENCE_TIMEOUT_MS);
+            }
+        };
+
+        recognition.onerror = (event) => {
+
+            console.warn(
+                "Microphone recognition error:",
+                event.error
+            );
+
+            if (
+                event.error === "not-allowed" ||
+                event.error === "service-not-allowed"
+            ) {
+
+                voiceStatus.textContent =
+                    "Microphone permission denied. Allow microphone access in Chrome.";
+
+                shouldListen = false;
+
+                clearTimeout(noAnswerTimer);
+            }
+        };
+
+        recognition.onend = () => {
+
+            isListening = false;
+
+            candidatePanel.classList.remove("listening");
+
+            fullTranscript = currentAnswer();
+
+            interimText = "";
+
+            if (
+                shouldListen &&
+                !submitted &&
+                !isSpeaking
+            ) {
+
+                clearTimeout(restartTimer);
+
+                restartTimer = setTimeout(() => {
+
+                    if (
+                        shouldListen &&
+                        !submitted &&
+                        !isSpeaking
+                    ) {
+
+                        try {
+                            recognition.start();
+                        } catch (error) {
+                            console.warn(
+                                "Recognition restart:",
+                                error
+                            );
+                        }
+                    }
+
+                }, 500);
+            }
+        };
+
+        return true;
+    }
+
+    // START LISTENING
+
+    function startListening() {
+
+        if (
+            !recognition ||
+            isListening ||
+            submitted ||
+            isSpeaking
+        ) return;
+
+        shouldListen = true;
+
+        try {
+
+            recognition.start();
+
+            clearTimeout(noAnswerTimer);
+
+            noAnswerTimer = setTimeout(() => {
+
+                if (
+                    !currentAnswer() &&
+                    !submitted
+                ) {
+                    submitCandidateAnswer("skipped");
+                }
+
+            }, NO_ANSWER_TIMEOUT_MS);
+
+        } catch (error) {
+
+            console.warn(
+                "Could not start microphone:",
+                error
+            );
+        }
+    }
+
+    // STOP LISTENING
+
+    function stopListening() {
+
+        shouldListen = false;
+
+        clearTimeout(silenceTimer);
+        clearTimeout(noAnswerTimer);
+        clearTimeout(restartTimer);
+
+        if (recognition) {
+
+            try {
+                recognition.stop();
+            } catch (error) {
+                // Recognition may already be stopped.
+            }
+        }
+
+        isListening = false;
+
+        candidatePanel.classList.remove("listening");
+    }
+
+    // INTERVIEWER ACKNOWLEDGEMENT
+
+    function speakAcknowledgement(status, callback) {
+
+        const acknowledgement =
+            status === "skipped"
+                ? "That's okay. Let's move to the next question."
+                : "Thank you for sharing your answer. Let's move to the next question.";
+
+        candidateHeading.textContent = "Thank you";
+
+        voiceStatus.textContent =
+            "Your response has been received.";
+
+        aiStatus.textContent = "Responding...";
+
+        setAvatarState("responding");
+
+        speakText(
+            acknowledgement,
+            "responding",
+            callback
+        );
+    }
+
+    // SUBMIT ANSWER
+
+    function submitCandidateAnswer(status) {
+
+        if (submitted) return;
+
+        if (
+            status === "answered" &&
+            !currentAnswer()
+        ) {
+            status = "skipped";
+        }
+
+        submitted = true;
+
+        stopListening();
+
+        avatarPlayBtn.style.display = "none";
+
+        clearInterval(deadlineTimer);
+
+        const answer = currentAnswer();
+
+        answerStatus.value = status;
+
+        answerInput.value = answer;
+
+        aiStatus.textContent =
+            "Submitting your response...";
+
+        function sendAnswer() {
+
+            if (answerSent) return;
+
+            answerSent = true;
+
+            clearTimeout(fallbackSubmitTimer);
+
+            aiStatus.textContent =
+                "Preparing the next question...";
+
+            answerForm.submit();
+        }
+
+        fallbackSubmitTimer = setTimeout(
+            sendAnswer,
+            10000
+        );
+
+        speakAcknowledgement(
+            status,
+            sendAnswer
+        );
+    }
+
+    // INTERVIEW DEADLINE
+
+    function startDeadlineCheck() {
+
+        deadlineTimer = setInterval(() => {
+
+            if (submitted) return;
+
+            const remaining = Math.ceil(
+                (interviewDeadline - Date.now()) / 1000
+            );
+
+            if (remaining <= 0) {
+
+                submitCandidateAnswer(
+                    currentAnswer()
+                        ? "answered"
+                        : "skipped"
+                );
+            }
+
+        }, 1000);
+    }
+
+    // START INTERVIEW
+
+    function beginInterview() {
+
+        if (started || submitted || !avatarReady) return;
+
+        started = true;
+
+        startButton.disabled = true;
+
+        startButton.style.display = "none";
+
+        candidateHeading.textContent =
+            "Preparing interview";
+
+        voiceStatus.textContent =
+            "Please allow microphone access if requested.";
+
+        if (!initializeRecognition()) {
+
+            sessionStorage.removeItem(
+                interviewStartedKey
+            );
+
+            startButton.style.display = "block";
+
+            startButton.disabled = false;
+
+            started = false;
+
+            return;
+        }
+
+        startDeadlineCheck();
+
+        speakQuestion();
+    }
+
+    // START BUTTON
+
+    startButton.addEventListener("click", () => {
+
+        if (started || submitted || !avatarReady) return;
+
+        sessionStorage.setItem(
+            interviewStartedKey,
+            "true"
+        );
+
+        beginInterview();
+    });
+
+    // PAGE CLEANUP
+
+    window.addEventListener("beforeunload", () => {
+
+        stopListening();
+
+        stopSpeech();
+
+        clearInterval(deadlineTimer);
+
+        clearTimeout(fallbackSubmitTimer);
+
+        if (currentAudioUrl) {
+            URL.revokeObjectURL(currentAudioUrl);
+        }
+    });
+
+    // LOAD INTERVIEWER
+
+    initializeAvatar();
+
+})();
+</script>
+
+{% endblock %}

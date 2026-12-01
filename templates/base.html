@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+        Resume Matcher
+        {% endblock %}
+    </title>
+
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+
+    <!-- Tabler Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+
+    <div class="app-shell">
+
+
+        <!-- ============================= -->
+        <!-- TOP HEADER -->
+        <!-- ============================= -->
+
+        <header class="topbar">
+
+
+            <!-- Logo -->
+
+            <a {% if not candidate_view %}href="/"{% endif %} class="brand">
+
+                <div class="brand-icon">
+
+                    <i class="ti ti-file-search"></i>
+
+                </div>
+
+                <span>
+                    Resume Matcher
+                </span>
+
+            </a>
+
+
+            <!-- Mobile Menu Button -->
+
+            {% if not candidate_view %}
+            <button
+                type="button"
+                class="menu-button"
+                onclick="toggleMenu()">
+
+                <i class="ti ti-menu-2"></i>
+
+            </button>
+            {% endif %}
+
+
+        </header>
+        <!-- ============================= -->
+        <!-- MAIN CONTENT -->
+        <!-- ============================= -->
+
+        <main class="page-container">
+
+
+            <!-- Flash Messages -->
+
+            {% with messages = get_flashed_messages() %}
+
+                {% if messages %}
+
+                    <div class="alert">
+
+                        {% for message in messages %}
+
+                            <p>
+                                {{ message }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+
+            <!-- Page Content -->
+
+            {% block content %}
+
+            {% endblock %}
+
+
+        </main>
+
+
+    </div>
+
+
+
+    <!-- ============================= -->
+    <!-- JAVASCRIPT -->
+    <!-- ============================= -->
+
+    <script>
+
+        function toggleMenu() {
+
+            const navigation =
+                document.getElementById("navigation");
+
+            navigation.classList.toggle("show");
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

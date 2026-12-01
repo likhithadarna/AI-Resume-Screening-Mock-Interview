@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Start AI Mock Interview{% endblock %}
+
+{% block content %}
+
+<div class="result-card full-width">
+
+    <!-- Page Header -->
+    <div class="result-card-header">
+        <div class="result-title">
+            <div class="small-icon purple">
+                <i class="ti ti-message-circle"></i>
+            </div>
+            <h2>AI Mock Interview</h2>
+        </div>
+    </div>
+
+    <!-- Candidate Details -->
+    <h3>Candidate Details</h3>
+
+    <p>
+        <strong>Candidate Name:</strong>
+        {{ candidate_name }}
+    </p>
+
+    <!-- Instructions -->
+    <h3 style="margin-top:20px;">Interview Instructions</h3>
+
+    <ul>
+        <li>Questions will be based on your resume and the job description.</li>
+        <li>The AI interviewer asks one question at a time. Listen to the full question, then answer by voice.</li>
+        <li>Allow microphone access when your browser asks.</li>
+        <li>Answer each question clearly and honestly.</li>
+        <li>Your responses will be saved for the recruiter to review.</li>
+    </ul>
+
+    <!-- Start Interview -->
+    <form
+        method="POST"
+        action="{{ url_for('start_interview',
+                           candidate_name=candidate_name) }}">
+
+        <button
+            type="submit"
+            class="primary-button"
+            style="margin-top:20px;">
+
+            <i class="ti ti-player-play"></i>
+            Start Interview
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
